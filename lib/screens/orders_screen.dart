@@ -20,7 +20,31 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    final Widget body;
+    if (_loading) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (_errorMessage.isNotEmpty) {
+      body = Center(child: Text(_errorMessage));
+    } else if (_orders.isEmpty) {
+      body = const Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 32.0),
+          child: Text(
+            'No orders yet',
+            style: TextStyle(fontSize: 16, color: cinemaBrand),
+          ),
+        ),
+      );
+    }
+     else {
+      body = ListView.builder(
+        itemCount: _orders.length,
+        itemBuilder: (BuildContext context, int index) {
+          return _buildOrderCard(_orders[index]);
+        },
+      );
+    }
+    return body;
   }
 
   @override
@@ -42,13 +66,40 @@ class _OrdersScreenState extends State<OrdersScreen> {
       });
     } 
     catch (e) {
-        f (!mounted) {
-          return;
-        }
-        setState(() {
-          _errorMessage = 'Could not load orders: $Error';
-          _loading = false;
-        });
+      setState(() {
+        _errorMessage = 'Could not load orders: $Error';
+        _loading = false;
+      });
     }
+  }
+  Widget _buildOrderCard(OrderRecord order) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Order #${order.bookingNumber}',
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text('£${order.ticketPrice.toStringAsFixed(2)}'),
+              ],
+            ),
+             const SizedBox(height: 4),
+            Text(order.synopsis),
+            const SizedBox(height: 4),
+            Text(
+              order.screenTime,
+              style: const TextStyle(fontSize: 12, color: cinemaBrand),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
