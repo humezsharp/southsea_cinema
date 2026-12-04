@@ -5,6 +5,8 @@ import 'package:southsea_cinema/models/basket.dart';
 import 'package:southsea_cinema/widgets/primary_button.dart';
 import 'package:southsea_cinema/repositories/cart_repository.dart';
 import 'package:southsea_cinema/widgets/orders_button.dart';
+import 'package:southsea_cinema/database/movie_db.dart';
+import 'package:southsea_cinema/models/order_record.dart';
 
 
 class BasketScreen extends StatefulWidget {
@@ -18,6 +20,56 @@ class BasketScreen extends StatefulWidget {
 
 class _BasketScreenState extends State<BasketScreen> {
   String _confirmationMessage = '';
+
+  Future<void> _checkout(CartRepository cart, List<CartItem> items) async {
+    final String synopsis= _buildSummary(items);
+    final int ticketPrice = cart.getTotalItems();
+    final String screenTime = _formatDate(DateTime.now());
+
+    try {
+      final MovieDatabase database = MovieDatabase.instance;
+      final int orderNumber = await database.getNextOrderNumber();
+      final OrderRecord record = OrderRecord(
+        synopsis: synopsis, 
+        bookingNumber: bookingNumber, 
+        ticketPrice: ticketPrice, 
+        screenTime: screenTime,
+      );
+
+      await database.insertOrder(record);
+      cart.clear();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _confirmationMessage = 'Order $orderNumber saved';
+      });
+      Navigator.pushNamed(context, '/orders');
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _confirmationMessage = 'Could not save your order: $error';
+      });
+    }
+  }
+
+  String _buildSummary(List<CartItem> items) {
+    final List<String> parts = [];
+    for (final CartItem item in items) {
+      parts.add('${item.quantity} x ${item.movie.title}');
+    }
+    return parts.join(', ');
+  }
+
+  String _formatDate(DateTime now) {
+    final String day = now.day.toString().padLeft(2, '0');
+    final String month = now.month.toString().padLeft(2, '0');
+    final String hour = now.hour.toString().padLeft(2, '0');
+    final String minute = now.minute.toString().padLeft(2, '0');
+    return '$day/$month/${now.year} $hour:$minute';
+  }
 
   Widget _buildEmptyState() {
     return const Center(
@@ -145,10 +197,7 @@ class _BasketScreenState extends State<BasketScreen> {
         child: PrimaryButton(
           label: 'Checkout',
           onPressed: () {
-            setState(() {
-              cart.clear();
-              _confirmationMessage = 'Cart Cleared';
-            });
+            _checkout(cart, items);
           },
         ),
       ),
