@@ -4,6 +4,8 @@ import 'package:southsea_cinema/repositories/movie_repository.dart';
 import 'package:southsea_cinema/widgets/movie_card.dart';
 import 'package:southsea_cinema/constants.dart';
 import 'package:southsea_cinema/widgets/basket_button.dart';
+import 'package:southsea_cinema/widgets/orders_button.dart';
+
 
 
 class MovieScreen extends StatelessWidget{
@@ -18,7 +20,7 @@ class MovieScreen extends StatelessWidget{
       appBar: AppBar(
         title: Text(appTitle),
         titleTextStyle: cinemaHeaderStyle,
-        actions: const [BasketButton()],
+        actions: const [OrdersButton(), BasketButton()],
       ),
       body: ListView.builder(
         itemCount: movies.length, 
