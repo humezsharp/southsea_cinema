@@ -5,7 +5,7 @@ import 'package:southsea_cinema/views/home_view.dart';
 import 'package:southsea_cinema/views/movie_listing.dart';
 import 'package:southsea_cinema/screens/movie_screen.dart';
 import 'package:southsea_cinema/screens/basket_screen.dart';
-
+import 'package:southsea_cinema/screens/orders_screen.dart';
 
 void main() {
   runApp(const SouthseaCinemaApp());
@@ -34,6 +34,7 @@ class SouthseaCinemaApp extends StatelessWidget {
         '/listing': (context) => const MovieListing(),
         '/basket':(context) => const BasketScreen(),
         '/settings':(context) => const SettingsScreen(),
+        '/orders':(context) => const OrdersScreen(),
       },
     );
   }

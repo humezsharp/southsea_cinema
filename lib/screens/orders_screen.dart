@@ -44,7 +44,13 @@ class _OrdersScreenState extends State<OrdersScreen> {
         },
       );
     }
-    return body;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(appTitle, style: cinemaHeaderStyle),
+        actions: const [BasketButton()],
+      ),
+      body: body,
+    );
   }
 
   @override
